@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tony Wang 的個人網站，建立中。">
+  <meta name="description" content="Tony Wang's personal website — in progress...">
   <meta name="theme-color" content="#0b1f3a">
-  <title>Tony Wang｜建立中</title>
+  <title>Tony Wang｜In progress...</title>
   <style>
     :root {
       color-scheme: dark;
@@ -51,21 +51,51 @@
       letter-spacing: -0.035em;
     }
 
-    p {
+    .status {
       margin: 0;
-      padding-left: 0.25em;
+      padding-left: 0.14em;
       color: #ffffff;
-      font-size: clamp(1.05rem, 2.3vw, 1.6rem);
+      font-size: clamp(1.05rem, 2vw, 1.5rem);
       font-weight: 400;
       line-height: 1.5;
-      letter-spacing: 0.25em;
+      letter-spacing: 0.14em;
+    }
+
+    .dots {
+      display: inline-block;
+    }
+
+    .dot {
+      display: inline-block;
+      animation: dot-pulse 1.5s ease-in-out infinite;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dot-pulse {
+      0%, 60%, 100% {
+        opacity: 0.25;
+        transform: translateY(0);
+      }
+      30% {
+        opacity: 1;
+        transform: translateY(-0.12em);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
   <main>
     <h1>Tony Wang</h1>
-    <p>建立中!</p>
+    <p class="status" aria-label="In progress...">In progress<span class="dots" aria-hidden="true"><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span></p>
   </main>
 </body>
 </html>
