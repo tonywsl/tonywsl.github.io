@@ -1668,6 +1668,16 @@
 
     window.addEventListener("popstate", (event) => {
       const state = event.state;
+      if (!state || typeof state.tpsView !== "string") {
+        // In-page anchors (#welcome / #story) create a same-document history
+        // entry without our view state. They must not be mistaken for home.
+        if (currentView === "inner" && (window.location.hash === "#welcome" || window.location.hash === "#story")) {
+          setActiveSection(window.location.hash.slice(1));
+          return;
+        }
+        showView("home");
+        return;
+      }
       const target = state && typeof state.tpsView === "string" ? state.tpsView : "home";
       if (target === "inner") {
         void returnToStoryStart();
