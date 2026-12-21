@@ -1,101 +1,338 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tony Wang's personal website — in progress...">
-  <meta name="theme-color" content="#0b1f3a">
-  <title>Tony Wang｜In progress...</title>
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      min-height: 100%;
-      margin: 0;
-    }
-
-    body {
-      display: grid;
-      place-items: center;
-      min-height: 100svh;
-      padding: 32px;
-      color: #ffffff;
-      background: #0b1f3a;
-      background: radial-gradient(ellipse at 50% 38%, #123257 0%, #0b1f3a 52%, #07172c 100%);
-      font-family: "Segoe UI", "Helvetica Neue", "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
-      text-align: center;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(16px, 2.4vw, 28px);
-      padding-bottom: 3vh;
-    }
-
-    h1 {
-      margin: 0;
-      color: #ffffff;
-      font-size: clamp(3rem, 10vw, 7.25rem);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-    }
-
-    .status {
-      margin: 0;
-      padding-left: 0.14em;
-      color: #ffffff;
-      font-size: clamp(1.05rem, 2vw, 1.5rem);
-      font-weight: 400;
-      line-height: 1.5;
-      letter-spacing: 0.14em;
-    }
-
-    .dots {
-      display: inline-block;
-    }
-
-    .dot {
-      display: inline-block;
-      animation: dot-pulse 1.5s ease-in-out infinite;
-    }
-
-    .dot:nth-child(1) { animation-delay: 0s; }
-    .dot:nth-child(2) { animation-delay: 0.2s; }
-    .dot:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes dot-pulse {
-      0%, 60%, 100% {
-        opacity: 0.25;
-        transform: translateY(0);
-      }
-      30% {
-        opacity: 1;
-        transform: translateY(-0.12em);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .dot {
-        animation: none;
-      }
-    }
-  </style>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#071321">
+  <title>Tony Wang · 私人空間 — 故事的開始</title>
+  <link rel="stylesheet" href="styles.css?v=20261219-29">
+  <link rel="stylesheet" href="member-room.css?v=20261219-29">
+  <script src="private-space-config.js?v=20261219-29" defer></script>
+  <script src="auth-core.js?v=20261219-29" defer></script>
+  <script src="vendor/supabase.js?v=20261219-29" defer></script>
+  <script src="app.js?v=20261219-29" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Tony Wang</h1>
-    <p class="status" aria-label="In progress...">In progress<span class="dots" aria-hidden="true"><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span></p>
-  </main>
+  <div class="app" id="app">
+
+    <!-- ============================================================
+         VIEW 1 · PUBLIC HOME
+         ============================================================ -->
+    <section class="view view-home" data-view="home" aria-labelledby="home-title">
+      <main class="home-center">
+        <h1 class="home-title" id="home-title">
+          <button class="name-trigger" id="enter-site" type="button" aria-label="Tony Wang — 點擊進入私人空間">
+            Tony Wang
+          </button>
+        </h1>
+
+        <p class="home-status" aria-hidden="true">
+          In progress<span class="status-dots"><span class="status-dot">.</span><span class="status-dot">.</span><span class="status-dot">.</span></span>
+        </p>
+      </main>
+
+      <p class="home-year-mark">2027</p>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2 · BIRTHDAY GATE (first door)
+         ============================================================ -->
+    <section class="view view-gate" data-view="gate" aria-labelledby="gate-title" hidden>
+      <form class="date-card" id="birthday-form" novalidate>
+        <h2 class="gate-name" id="gate-title" tabindex="-1">故事的開始</h2>
+        <p class="gate-prompt" id="birthday-hint">選出我的出生日期</p>
+
+        <div class="date-row" role="group" aria-labelledby="birthday-hint">
+          <label class="date-field">
+            <span class="field-label">年</span>
+            <span class="select-wrap">
+              <select id="birth-year" name="year" required aria-label="出生年份">
+                <option value="" selected disabled></option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </label>
+
+          <label class="date-field">
+            <span class="field-label">月</span>
+            <span class="select-wrap">
+              <select id="birth-month" name="month" required aria-label="出生月份">
+                <option value="" selected disabled></option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </label>
+
+          <label class="date-field">
+            <span class="field-label">日</span>
+            <span class="select-wrap">
+              <select id="birth-day" name="day" required aria-label="出生日期">
+                <option value="" selected disabled></option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </label>
+        </div>
+
+        <p class="form-message" id="birthday-error" role="alert" aria-live="assertive"></p>
+
+        <button class="unlock-btn" type="submit"><span>進入</span></button>
+        <button class="quiet-link" type="button" data-go-home>返回</button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3 · FIRST LAYER — unlocked by the birthday gate
+         ============================================================ -->
+    <section class="view view-inner" data-view="inner" aria-labelledby="inner-title" hidden>
+      <div class="inner-shell">
+
+        <aside class="rail" aria-label="私人空間導覽">
+          <button class="brand rail-brand" type="button" data-lock aria-label="Tony Wang — 鎖定私人空間、登出並返回首頁">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+              <circle class="brand-mark-dot" cx="12" cy="12" r="2.8"/>
+            </svg>
+            <span class="brand-word">TONY WANG</span>
+          </button>
+
+          <nav class="rail-nav" aria-label="故事的開始內容">
+            <a class="rail-link is-active" href="#welcome" data-section-link="welcome">個人網站</a>
+            <a class="rail-link" href="#story" data-section-link="story">我的故事</a>
+          </nav>
+
+          <button class="rail-login" id="open-member-login" type="button">
+            <span id="member-entry-label">留言區登入</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </aside>
+
+        <main class="inner-main">
+          <div class="inner-topline">
+            <span>個人網站 <span class="accent-sep">·</span> 私人空間</span>
+          </div>
+
+          <section class="inner-hero" id="welcome" aria-labelledby="inner-title">
+            <p class="eyebrow">歡迎來到我的私人空間</p>
+            <h1 class="inner-title" id="inner-title" tabindex="-1">
+              歡迎來到<br><em>我的個人網站。</em>
+            </h1>
+            <p class="inner-lead">有些故事，只想留給最親近的你們。</p>
+            <p class="inner-copy">這裡有一些想慢慢說給你們聽的故事。謝謝你們來到這個只屬於家人和好朋友的小天地。</p>
+
+            <nav class="chapter-index" aria-label="故事的開始章節">
+              <a href="#story" data-section-link="story">
+                <span class="chapter-no">01</span>
+                <span class="chapter-text">
+                  <span class="chapter-name">我的故事</span>
+                  <span class="chapter-desc">幾段想和你們分享的往事</span>
+                </span>
+                <svg class="chapter-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </nav>
+          </section>
+
+          <section class="chapter-section story-section" id="story" aria-labelledby="story-title">
+            <p class="chapter-kicker"><span>01</span> 我的故事</p>
+            <h2 id="story-title">我的故事，<em>一章一章地分享。</em></h2>
+            <p class="story-intro">我的故事會分成幾個章節，慢慢地放在這裡。</p>
+
+            <p class="stories-empty" id="stories-empty" hidden>尚未發布故事。</p>
+            <div class="story-chapters" id="story-grid" hidden aria-live="polite"></div>
+
+            <p class="demo-note" id="stories-note">故事的開始內容由資料庫載入；選對出生日期便會解鎖已發布的故事。</p>
+          </section>
+
+          <footer class="inner-footer">
+            <span>TONY WANG <span class="accent-sep">·</span> 私人空間</span>
+            <span>故事的開始 · 個人網站</span>
+          </footer>
+        </main>
+      </div>
+    </section>
+
+    <dialog class="mr-lightbox story-lightbox" id="story-lightbox" aria-label="放大故事相片">
+      <div class="mr-lightbox-inner">
+        <button class="mr-lightbox-close" id="story-lightbox-close" type="button" aria-label="關閉放大相片">×</button>
+        <button class="mr-lightbox-nav mr-lightbox-prev" id="story-lightbox-prev" type="button" aria-label="上一張相片" hidden>‹</button>
+        <figure class="mr-lightbox-figure">
+          <img id="story-lightbox-image" alt="">
+          <figcaption id="story-lightbox-caption"></figcaption>
+        </figure>
+        <button class="mr-lightbox-nav mr-lightbox-next" id="story-lightbox-next" type="button" aria-label="下一張相片" hidden>›</button>
+        <div class="mr-lightbox-footer">
+          <span id="story-lightbox-counter"></span>
+          <a class="mr-lightbox-download" id="story-lightbox-open" href="#" target="_blank" rel="noopener">開啟原圖</a>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ============================================================
+         VIEW 4 · SECOND-LAYER LOGIN (entered from the first layer)
+         ============================================================ -->
+    <section class="view view-login" data-view="login" aria-labelledby="login-title" hidden>
+      <form class="date-card login-card" id="login-form" novalidate>
+        <h2 class="gate-name" id="login-title" tabindex="-1">留言區登入</h2>
+
+        <div class="login-fields">
+          <div class="login-field">
+            <label class="login-label" for="login-id">登入 ID</label>
+            <input class="login-input" id="login-id" name="login-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="login-id-hint" required>
+            <p class="login-hint" id="login-id-hint">先試中文姓名、英文名字，再試稱呼。<br>例如：王成龍、Tony Wang、王生</p>
+          </div>
+          <div class="login-field">
+            <label class="login-label" for="login-password">密碼</label>
+            <input class="login-input" id="login-password" name="password" type="password" autocomplete="current-password" aria-describedby="login-password-hint" required>
+            <p class="login-hint" id="login-password-hint">個人生日日期，例如：1999年1月1日 = 19990101</p>
+          </div>
+        </div>
+
+        <p class="form-message" id="login-error" role="alert" aria-live="assertive"></p>
+        <button class="unlock-btn" id="login-submit" type="submit"><span>進入</span></button>
+        <button class="quiet-link" id="login-back" type="button">返回故事的開始</button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         VIEW 5 · SECOND LAYER — the logged-in member's own content
+         ============================================================ -->
+    <section class="view view-member" data-view="member" aria-labelledby="member-title" hidden>
+      <div class="mr-page">
+        <header class="mr-topbar">
+          <button class="brand mr-brand" type="button" data-go-first aria-label="返回故事的開始">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+              <circle class="brand-mark-dot" cx="12" cy="12" r="2.8"/>
+            </svg>
+            <span class="brand-word">TONY WANG</span>
+          </button>
+
+          <div class="mr-top-actions">
+            <span class="mr-for-name"><strong id="member-room-name"></strong></span>
+            <a class="mr-top-chip mr-admin-link" id="admin-link" href="admin.html" hidden>管理員頁面</a>
+            <button class="mr-top-chip" type="button" data-go-first>故事的開始</button>
+            <button class="mr-top-chip" id="member-password-open" type="button">更改密碼</button>
+            <button class="mr-top-chip" id="member-logout" type="button">登出</button>
+          </div>
+        </header>
+
+        <p class="mr-account-notice" id="member-account-notice" role="status" aria-live="polite" hidden></p>
+
+        <div class="mr-personal" id="member-personal">
+          <section class="mr-note-column" aria-labelledby="member-title">
+            <h1 class="mr-eyebrow" id="member-title" tabindex="-1"><span class="mr-eyebrow-text">只給您的話（<span id="member-eyebrow-name"></span>）</span></h1>
+
+            <article class="mr-letter" id="member-letter">
+              <div class="mr-letter-top">
+                <span class="mr-letter-label">寫給您的話</span>
+                <span class="mr-seal" aria-hidden="true">TW<span>✦</span></span>
+              </div>
+              <div id="member-letter-body"></div>
+              <p class="mr-letter-empty" id="member-letter-empty" hidden>這裡暫時還沒有留給您的話。</p>
+              <p class="mr-signature" id="member-letter-signature">— Tony</p>
+
+              <div class="mr-my-replies" id="member-my-replies" hidden>
+                <div class="mr-my-replies-head">
+                  <h3 id="member-my-replies-title">您的留言</h3>
+                  <small id="member-my-replies-count"></small>
+                </div>
+                <div class="mr-my-replies-list" id="member-my-replies-list"></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="mr-media-column" id="member-media-column" aria-label="隨信附上的相片、影片及檔案" hidden>
+            <div class="mr-media-head">
+              <span>隨信附上</span>
+              <small id="member-media-count"></small>
+            </div>
+            <div class="mr-media-grid" id="member-media-grid"></div>
+            <div class="mr-files" id="member-files" hidden>
+              <div class="mr-files-head">
+                <span>附件</span>
+                <small>點擊下載</small>
+              </div>
+              <div class="mr-file-list" id="member-file-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="mr-reply-section" aria-labelledby="member-reply-heading">
+          <div class="mr-reply-copy">
+            <h2 id="member-reply-heading">如果有什麼話，<br>也可以在這裡<br><em>留言給 Tony Wang!</em></h2>
+            <p class="mr-reply-lead">想到什麼就寫什麼，不用想得太慎重。</p>
+          </div>
+
+          <form class="mr-reply-compose" id="member-reply-form" novalidate>
+            <label class="mr-reply-label" for="member-reply-input">留給 Tony 的話</label>
+            <textarea class="mr-reply-input" id="member-reply-input" name="reply-message" rows="5" maxlength="5000" placeholder="寫下想對 Tony 說的話…" required></textarea>
+            <div class="mr-reply-actions">
+              <button class="mr-reply-submit" id="member-reply-submit" type="submit"><span id="member-reply-submit-label">送出留言</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 15-7-4.2 14-3.1-5.5L4 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter"/></svg>
+              </button>
+            </div>
+            <p class="mr-reply-status" id="member-reply-status" role="status" aria-live="polite" hidden></p>
+          </form>
+
+        </section>
+
+        <footer class="mr-footer">
+          <span>TONY WANG <span class="accent-sep">·</span> PRIVATE SPACE</span>
+          <span>留言區 <span class="accent-sep">·</span> 有些話留給您</span>
+        </footer>
+      </div>
+
+      <dialog class="mr-lightbox" id="member-lightbox" aria-label="放大相片">
+        <div class="mr-lightbox-inner">
+          <button class="mr-lightbox-close" id="member-lightbox-close" type="button" aria-label="關閉放大相片">×</button>
+          <button class="mr-lightbox-nav mr-lightbox-prev" id="member-lightbox-prev" type="button" aria-label="上一張相片" hidden>‹</button>
+          <figure class="mr-lightbox-figure">
+            <img id="member-lightbox-image" alt="">
+            <figcaption id="member-lightbox-caption"></figcaption>
+          </figure>
+          <button class="mr-lightbox-nav mr-lightbox-next" id="member-lightbox-next" type="button" aria-label="下一張相片" hidden>›</button>
+          <div class="mr-lightbox-footer">
+            <span id="member-lightbox-counter"></span>
+            <a class="mr-lightbox-download" id="member-lightbox-download" href="#" download>下載相片</a>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="mr-password-dialog" id="member-password-dialog" aria-labelledby="member-password-title">
+        <form class="mr-password-form" id="member-password-form" novalidate>
+          <div class="mr-password-head">
+            <div>
+              <p class="mr-password-eyebrow">帳戶設定</p>
+              <h2 id="member-password-title">更改密碼</h2>
+            </div>
+            <button class="mr-password-close" id="member-password-close" type="button" aria-label="關閉更改密碼">×</button>
+          </div>
+
+          <p class="mr-password-help">設定一組只有你知道的新密碼。下次登入時使用新密碼；管理員日後仍可為你重設密碼。</p>
+
+          <div class="mr-password-field">
+            <label for="member-password-new">新密碼</label>
+            <input id="member-password-new" name="new-password" type="password" autocomplete="new-password" minlength="8" aria-describedby="member-password-hint" required>
+          </div>
+          <div class="mr-password-field">
+            <label for="member-password-confirm">再輸入一次新密碼</label>
+            <input id="member-password-confirm" name="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+
+          <p class="mr-password-hint" id="member-password-hint">最少 8 個任何字元（上限 72 bytes）。</p>
+          <p class="mr-password-message" id="member-password-message" role="alert" aria-live="assertive"></p>
+
+          <div class="mr-password-actions">
+            <button class="mr-password-cancel" id="member-password-cancel" type="button">取消</button>
+            <button class="mr-password-submit" id="member-password-submit" type="submit">儲存新密碼</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <div class="sr-only" id="view-announcer" aria-live="polite"></div>
+  </div>
 </body>
 </html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#071321">
+  <title>管理員頁面 · Tony Wang Private Space</title>
+  <link rel="stylesheet" href="styles.css?v=20261218-7">
+  <link rel="stylesheet" href="admin.css?v=20261219-13">
+  <script src="private-space-config.js?v=20261219-13" defer></script>
+  <script src="auth-core.js?v=20261219-13" defer></script>
+  <script src="vendor/supabase.js?v=20261219-13" defer></script>
+  <script src="admin.js?v=20261219-13" defer></script>
+</head>
+<body class="admin-body">
+  <div class="admin-wrap">
+    <header class="admin-head">
+      <a class="brand admin-brand" href="index.html" aria-label="Tony Wang — 返回私人空間">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+          <circle class="brand-mark-dot" cx="12" cy="12" r="2.8"/>
+        </svg>
+        <span class="brand-word">TONY WANG</span>
+      </a>
+      <span class="admin-tag">ADMIN CONSOLE</span>
+    </header>
+
+    <main>
+      <section class="admin-intro-block" aria-labelledby="admin-page-title">
+        <p class="admin-kicker">PRIVATE SPACE · OWNER ONLY</p>
+        <h1 id="admin-page-title">管理員頁面</h1>
+        <p class="admin-intro">管理親友的登入帳戶及留言區私人內容。只有已登入的擁有者可以使用。</p>
+      </section>
+
+      <!-- =============================================================
+           AUTH GATE — shown when not signed in as an active owner
+           ============================================================= -->
+      <section id="admin-auth-panel" class="admin-auth" aria-labelledby="admin-login-title">
+        <div class="admin-auth-card">
+          <p class="admin-auth-checking" id="admin-auth-checking">正在檢查登入狀態…</p>
+
+          <form id="admin-login-form" novalidate hidden>
+            <p class="admin-kicker">OWNER SIGN IN</p>
+            <h2 id="admin-login-title">管理員登入</h2>
+            <p class="admin-help">使用你的 Login ID 及密碼登入。此頁不設公開註冊。</p>
+
+            <div class="admin-field">
+              <label class="admin-label" for="admin-login-id">Login ID</label>
+              <input class="admin-input" id="admin-login-id" name="admin-login-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div class="admin-field">
+              <label class="admin-label" for="admin-login-password">密碼</label>
+              <input class="admin-input" id="admin-login-password" name="admin-login-password" type="password" autocomplete="current-password" required>
+            </div>
+
+            <p class="admin-form-message" id="admin-login-error" role="alert" aria-live="assertive"></p>
+            <button class="admin-btn admin-btn-primary admin-btn-wide" id="admin-login-submit" type="submit">登入管理員頁面</button>
+            <a class="admin-quiet-link" href="index.html">返回網站</a>
+          </form>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           ADMIN CONSOLE — visible only after the owner check passes
+           ============================================================= -->
+      <div id="admin-app" hidden>
+        <div class="admin-sessionbar">
+          <span class="admin-session-label">已登入：<strong id="admin-identity"></strong></span>
+          <div class="admin-session-actions">
+            <a class="admin-btn admin-btn-small" href="index.html?view=inner">返回故事的開始</a>
+            <a class="admin-btn admin-btn-small" href="index.html?view=member">返回留言區</a>
+            <a class="admin-btn admin-btn-small" href="index.html">返回網站</a>
+            <button class="admin-btn admin-btn-small" id="admin-logout" type="button">登出管理員</button>
+          </div>
+        </div>
+
+        <p class="admin-notice" id="admin-notice" role="status" aria-live="polite" hidden></p>
+
+        <nav class="admin-tabs" id="admin-tabs" role="tablist" aria-label="管理員功能分頁">
+          <button class="admin-tab is-active" id="admin-tab-accounts" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-accounts" data-admin-tab="accounts" tabindex="0">親友帳戶</button>
+          <button class="admin-tab" id="admin-tab-gate" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-gate" data-admin-tab="gate" tabindex="-1">出生日期門設定</button>
+          <button class="admin-tab" id="admin-tab-stories" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-stories" data-admin-tab="stories" tabindex="-1">故事章節管理</button>
+          <button class="admin-tab" id="admin-tab-pages" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-pages" data-admin-tab="pages" tabindex="-1">個人頁面 — 留言及附件</button>
+        </nav>
+
+        <!-- Members -->
+        <section class="admin-panel" id="admin-panel-accounts" role="tabpanel" aria-labelledby="admin-tab-accounts" data-admin-panel="accounts">
+          <div class="admin-panel-head">
+            <div>
+              <p class="admin-kicker">01 · ACCOUNTS</p>
+              <h2 id="admin-members-title">親友帳戶</h2>
+            </div>
+            <button class="admin-btn admin-btn-primary" id="new-member-button" type="button">＋ 新增親友</button>
+          </div>
+          <p class="admin-help">由你設定 Login ID 及初始密碼。密碼會直接交給 Supabase Auth 驗證，本頁不會保存或顯示密碼。親友登入後可在留言區自行更改密碼；你日後亦可隨時「重設密碼」。</p>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">顯示名稱</th>
+                  <th scope="col">登入 ID</th>
+                  <th scope="col">角色</th>
+                  <th scope="col">狀態</th>
+                  <th scope="col"><span class="sr-only">操作</span></th>
+                </tr>
+              </thead>
+              <tbody id="members-table-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-empty" id="members-empty" hidden>尚未有會員。</p>
+        </section>
+
+        <!-- Birthday gate setting -->
+        <section class="admin-panel" id="admin-panel-gate" role="tabpanel" aria-labelledby="admin-tab-gate" data-admin-panel="gate" hidden>
+          <div class="admin-panel-head">
+            <div>
+              <p class="admin-kicker">02 · 故事的開始</p>
+              <h2 id="admin-gate-title">出生日期門設定</h2>
+            </div>
+            <span class="admin-gate-current" id="birthday-gate-status">正在讀取目前設定…</span>
+          </div>
+          <p class="admin-help">設定訪客進入「故事的開始」前，需要選中的出生日期。儲存後，前台重新載入頁面便會使用新日期。</p>
+
+          <form class="admin-gate-form" id="birthday-gate-form" novalidate>
+            <div class="admin-gate-date-row">
+              <div class="admin-field">
+                <label class="admin-label" for="birthday-gate-year">年</label>
+                <select class="admin-input admin-select" id="birthday-gate-year" name="gateYear" required></select>
+              </div>
+              <div class="admin-field">
+                <label class="admin-label" for="birthday-gate-month">月</label>
+                <select class="admin-input admin-select" id="birthday-gate-month" name="gateMonth" required></select>
+              </div>
+              <div class="admin-field">
+                <label class="admin-label" for="birthday-gate-day">日</label>
+                <select class="admin-input admin-select" id="birthday-gate-day" name="gateDay" required></select>
+              </div>
+            </div>
+            <button class="admin-btn admin-btn-primary" id="save-birthday-gate-button" type="submit" disabled>儲存出生日期</button>
+          </form>
+
+          <p class="admin-form-message" id="birthday-gate-error" role="alert" aria-live="assertive"></p>
+          <p class="admin-field-hint">此日期只用於前台的「故事的開始」介面鎖；改動不會更改會員密碼、登入方式或私人內容權限。</p>
+        </section>
+
+        <!-- First-layer story editor: 故事的開始 -->
+        <section class="admin-panel story-admin-panel" id="admin-panel-stories" role="tabpanel" aria-labelledby="admin-tab-stories" data-admin-panel="stories" hidden>
+          <div class="admin-panel-head">
+            <div>
+              <p class="admin-kicker">03 · 故事的開始</p>
+              <h2 id="admin-stories-title">故事章節管理</h2>
+            </div>
+            <button class="admin-btn admin-btn-primary" id="new-story-button" type="button">＋ 新增故事</button>
+          </div>
+          <p class="admin-help">編輯「故事的開始」內的文章及相片。儲存並發布後，訪客通過出生日期門便可在前台看到最新內容。</p>
+
+          <div class="story-admin-layout">
+            <aside class="story-admin-list-wrap" aria-label="故事章節列表">
+              <div class="story-admin-list-head">
+                <span>章節列表</span>
+                <small id="story-admin-count">0 篇</small>
+              </div>
+              <div class="story-admin-list" id="story-admin-list"></div>
+              <p class="admin-empty story-admin-list-empty" id="story-admin-empty" hidden>尚未有故事章節。</p>
+              <p class="story-admin-list-hint">點選一篇故事即可在右邊編輯。草稿不會在前台顯示。</p>
+            </aside>
+
+            <div class="story-admin-editor" id="story-editor" hidden>
+              <div class="story-admin-editor-head">
+                <div>
+                  <p class="admin-kicker">EDIT STORY</p>
+                  <h3 id="story-editor-title">未命名故事</h3>
+                </div>
+                <span class="admin-status" id="story-editor-status">草稿</span>
+              </div>
+
+              <div class="admin-field">
+                <label class="admin-label" for="story-editor-title-input">故事標題</label>
+                <input class="admin-input" id="story-editor-title-input" type="text" maxlength="120" placeholder="故事標題">
+              </div>
+
+              <div class="admin-field">
+                <label class="admin-label" for="story-editor-body-input">故事正文</label>
+                <textarea class="admin-input admin-textarea story-admin-textarea" id="story-editor-body-input" maxlength="20000" placeholder="寫下這篇故事…"></textarea>
+                <p class="admin-field-hint">支援空行分段；前台會原文顯示，不會把文字當成 HTML。</p>
+              </div>
+
+              <div class="story-admin-meta">
+                <div class="admin-field">
+                  <label class="admin-label" for="story-editor-sort-input">排序</label>
+                  <input class="admin-input" id="story-editor-sort-input" type="number" value="1" min="0" max="9999" inputmode="numeric">
+                </div>
+                <label class="admin-checkbox">
+                  <input id="story-editor-published" type="checkbox">
+                  <span>發布這篇故事（訪客可在「故事的開始」看到）</span>
+                </label>
+              </div>
+
+              <p class="admin-form-message" id="story-editor-error" role="alert" aria-live="assertive"></p>
+              <div class="story-admin-divider"></div>
+
+              <div class="story-admin-photos-head">
+                <div>
+                  <p class="admin-kicker">PHOTOS</p>
+                  <h4>故事相片 <small id="story-photo-count">0 張</small></h4>
+                </div>
+                <input id="story-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+                <button class="admin-btn admin-btn-primary" id="story-photo-upload-button" type="button">＋ 上載相片</button>
+              </div>
+              <p class="admin-help">可一次上載多張，每張最多 20 MB。第一張會作為故事主相，其餘會顯示在相片畫廊。</p>
+              <p class="admin-upload-status" id="story-photo-upload-status" role="status" aria-live="polite" hidden></p>
+              <div class="story-admin-photo-grid" id="story-photo-grid"></div>
+              <p class="admin-empty" id="story-photo-empty" hidden>這篇故事尚未有相片。</p>
+
+              <div class="story-admin-actions">
+                <span class="story-admin-saved" id="story-editor-saved">尚未儲存</span>
+                <div class="story-admin-action-buttons">
+                  <button class="admin-btn admin-btn-small" id="story-delete-button" type="button">刪除故事</button>
+                  <button class="admin-btn admin-btn-primary" id="story-save-button" type="button">儲存故事</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Personal page editor: 有些話留給您 -->
+        <section class="admin-panel" id="admin-panel-pages" role="tabpanel" aria-labelledby="admin-tab-pages" data-admin-panel="pages" hidden>
+          <div class="admin-panel-head">
+            <div>
+              <p class="admin-kicker">04 · 有些話留給您</p>
+              <h2 id="admin-pages-title">個人頁面 — 留言及附件</h2>
+            </div>
+          </div>
+          <p class="admin-help">選擇一位親友，寫下只留給他的話，再上載相片、影片或檔案。只有這位親友登入後才看得到已發布內容。</p>
+
+          <div class="admin-field admin-member-picker">
+            <label class="admin-label" for="content-member-select">選擇親友</label>
+            <select class="admin-input admin-select" id="content-member-select"></select>
+          </div>
+
+          <p class="admin-empty" id="page-no-member" hidden>請先新增一位親友。</p>
+
+          <div id="page-editor" hidden>
+            <div class="admin-page-head">
+              <div>
+                <p class="admin-kicker">A NOTE FOR</p>
+                <h3>給 <span id="page-editor-name"></span> 的話</h3>
+              </div>
+              <span class="admin-status is-inactive" id="page-status">尚未留言</span>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="page-message">留言內容</label>
+              <textarea class="admin-input admin-textarea admin-message-input" id="page-message" rows="9" maxlength="20000" placeholder="寫下想留給他的話…"></textarea>
+              <p class="admin-field-hint">支援空行分段。留言會原文顯示；親友名字已放在頁首「只給您的話（名字）」，所以這裡不用再自動加稱呼。</p>
+            </div>
+
+            <div class="admin-page-actions">
+              <label class="admin-checkbox">
+                <input id="page-published" type="checkbox">
+                <span>發布這篇留言（對方登入後可見）</span>
+              </label>
+              <button class="admin-btn admin-btn-primary" id="save-page-button" type="button">儲存留言</button>
+            </div>
+            <p class="admin-form-message" id="page-error" role="alert" aria-live="assertive"></p>
+
+            <div class="admin-attachments">
+              <div class="admin-attachments-head">
+                <div>
+                  <p class="admin-kicker">PHOTOS · VIDEOS · FILES</p>
+                  <h3>隨信附上</h3>
+                </div>
+                <input id="attachment-input" type="file" multiple hidden>
+                <button class="admin-btn admin-btn-primary" id="upload-attachment-button" type="button">＋ 上載相片／影片／檔案</button>
+              </div>
+              <p class="admin-help">每個檔案最多 50 MB。相片及影片會顯示在右欄；其他檔案會列入附件下載區。上載後只會對這位親友顯示。</p>
+              <p class="admin-upload-status" id="upload-attachment-status" role="status" aria-live="polite" hidden></p>
+              <div class="admin-attachment-list" id="admin-attachment-list"></div>
+              <p class="admin-empty" id="attachment-empty" hidden>這位親友尚未有附件。</p>
+            </div>
+
+            <div class="admin-member-replies">
+              <div class="admin-member-replies-head">
+                <div>
+                  <p class="admin-kicker">MESSAGES FROM THIS MEMBER</p>
+                  <h3><span id="admin-member-replies-name"></span>的留言</h3>
+                </div>
+                <span class="admin-replies-count" id="admin-replies-count">0 則</span>
+              </div>
+              <p class="admin-help">這位親友在留言區的信紙下方寫給你的說話。只有你可以查看；每位親友只會在自己的登入空間看到自己的留言。</p>
+              <div class="admin-replies-list" id="admin-replies-list"></div>
+              <p class="admin-empty" id="admin-replies-empty" hidden>這位親友尚未有留言。</p>
+            </div>
+          </div>
+        </section>
+
+        <p class="admin-security-note">
+          管理操作由 Supabase Edge Function 執行，只有 <code>role = owner</code> 且已啟用的登入帳戶可以使用。前台永遠不會收到 service_role key。
+        </p>
+      </div>
+    </main>
+
+    <footer class="admin-footer">TONY WANG <span class="accent-sep">·</span> PRIVATE SPACE ADMIN</footer>
+  </div>
+
+  <!-- ================================================================
+       DIALOG · create member
+       ================================================================ -->
+  <dialog class="admin-dialog" id="create-member-dialog" aria-labelledby="create-member-title">
+    <form class="admin-dialog-form" id="create-member-form" novalidate>
+      <div class="admin-dialog-head">
+        <div>
+          <p class="admin-kicker">NEW ACCOUNT</p>
+          <h2 id="create-member-title">新增親友</h2>
+        </div>
+        <button class="admin-dialog-close" type="button" data-close-dialog aria-label="關閉">×</button>
+      </div>
+
+      <div class="admin-field">
+        <label class="admin-label" for="create-member-login">Login ID</label>
+        <input class="admin-input" id="create-member-login" name="loginId" type="text" autocomplete="off" maxlength="60" required>
+        <p class="admin-field-hint">親友登入時輸入的 ID，例如 <code>Ricky Mak</code>。大小寫及多餘空格不影響，但不可與他人相同。</p>
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="create-member-display">顯示名稱</label>
+        <input class="admin-input" id="create-member-display" name="displayName" type="text" autocomplete="off" maxlength="60" required>
+        <p class="admin-field-hint">登入留言區後，頁面問候顯示的名字。</p>
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="create-member-password">初始密碼</label>
+        <input class="admin-input" id="create-member-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <p class="admin-field-hint">最少 8 個任何字元。設定後請私下把 Login ID 和密碼交給對方。</p>
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="create-member-confirm">再輸入一次密碼</label>
+        <input class="admin-input" id="create-member-confirm" name="confirmPassword" type="password" autocomplete="new-password" required>
+      </div>
+
+      <p class="admin-form-message" id="create-member-error" role="alert" aria-live="assertive"></p>
+      <div class="admin-dialog-actions">
+        <button class="admin-btn" type="button" data-close-dialog>取消</button>
+        <button class="admin-btn admin-btn-primary" id="create-member-submit" type="submit">建立帳戶</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================================================================
+       DIALOG · reset password
+       ================================================================ -->
+  <dialog class="admin-dialog admin-dialog-small" id="reset-password-dialog" aria-labelledby="reset-password-title">
+    <form class="admin-dialog-form" id="reset-password-form" novalidate>
+      <div class="admin-dialog-head">
+        <div>
+          <p class="admin-kicker">NEW PASSWORD</p>
+          <h2 id="reset-password-title">重設密碼</h2>
+        </div>
+        <button class="admin-dialog-close" type="button" data-close-dialog aria-label="關閉">×</button>
+      </div>
+      <p class="admin-help">正在為 <strong id="reset-password-target"></strong> 設定新密碼。舊密碼會即時失效；日後你仍可再按「重設密碼」設定另一組新密碼（包括再輸入原本的預設密碼）。</p>
+
+      <div class="admin-field">
+        <label class="admin-label" for="reset-password-new">新密碼</label>
+        <input class="admin-input" id="reset-password-new" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <p class="admin-field-hint">最少 8 個任何字元。設定後請私下通知對方；對方其後也可在留言區自行更改。</p>
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="reset-password-confirm">再輸入一次新密碼</label>
+        <input class="admin-input" id="reset-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required>
+      </div>
+
+      <p class="admin-form-message" id="reset-password-error" role="alert" aria-live="assertive"></p>
+      <div class="admin-dialog-actions">
+        <button class="admin-btn" type="button" data-close-dialog>取消</button>
+        <button class="admin-btn admin-btn-primary" id="reset-password-submit" type="submit">更新密碼</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================================================================
+       DIALOG · attachment caption / order / publish state
+       ================================================================ -->
+  <dialog class="admin-dialog admin-dialog-small" id="attachment-dialog" aria-labelledby="attachment-dialog-title">
+    <form class="admin-dialog-form" id="attachment-form" novalidate>
+      <div class="admin-dialog-head">
+        <div>
+          <p class="admin-kicker">ATTACHMENT</p>
+          <h2 id="attachment-dialog-title">附件資料</h2>
+        </div>
+        <button class="admin-dialog-close" type="button" data-close-dialog aria-label="關閉">×</button>
+      </div>
+      <p class="admin-help">正在編輯：<strong id="attachment-dialog-name"></strong></p>
+
+      <div class="admin-field">
+        <label class="admin-label" for="attachment-caption">說明 / 標題</label>
+        <input class="admin-input" id="attachment-caption" name="caption" type="text" maxlength="300">
+        <p class="admin-field-hint">相片會顯示為下方說明；影片會顯示為標題。檔案可留空。</p>
+      </div>
+      <div class="admin-form-row">
+        <div class="admin-field">
+          <label class="admin-label" for="attachment-sort">排序</label>
+          <input class="admin-input" id="attachment-sort" name="sortOrder" type="number" min="0" max="9999" step="1" value="0">
+        </div>
+        <label class="admin-checkbox">
+          <input id="attachment-published" name="isPublished" type="checkbox">
+          <span>發布這份附件（對方登入後可見）</span>
+        </label>
+      </div>
+
+      <p class="admin-form-message" id="attachment-error" role="alert" aria-live="assertive"></p>
+      <div class="admin-dialog-actions">
+        <button class="admin-btn" type="button" data-close-dialog>取消</button>
+        <button class="admin-btn admin-btn-primary" id="attachment-submit" type="submit">儲存附件資料</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
